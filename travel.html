@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Travel Journal | Jude Zaugg</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- My own stylesheet, written from scratch (no Bootstrap on this page) -->
+  <link rel="stylesheet" href="css/travel.css">
+</head>
+<body id="top">
+
+  <!-- Navigation back to the professional pages -->
+  <nav class="top-nav">
+    <a href="index.html">&larr; Back to the study</a>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-text">
+      <h1>Traveling the globe</h1>
+      <p>My favorite hobby, and the best classroom I know.</p>
+      <!-- On-page anchor: jumps down to the section with id="play" -->
+      <a class="jump-link" href="#play">Jump to the game &darr;</a>
+    </div>
+  </header>
+
+  <!-- Two favorite trips -->
+  <div class="section" id="favorites">
+    <h2>Two trips I'll never forget</h2>
+    <div class="favorites">
+      <div>
+        <img src="images/img_3925.jpg" alt="Jude standing next to a Tau't Bato man in a jungle clearing">
+        <h3>Staying with the Tau't Bato</h3>
+        <p>In 2026 I hiked into the jungle of southern Palawan in the Philippines and stayed with the Tau't Bato tribe.</p>
+      </div>
+      <div>
+        <img src="images/img_9091.jpg" alt="Eagle hunter standing on a horse with a golden eagle spreading its wings">
+        <h3>The eagle hunters of Kyrgyzstan</h3>
+        <p>In 2025 I visited the nomad eagle hunters of the Tian Shan mountains, who still hunt on horseback with golden eagles.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo grid -->
+  <div class="section" id="photos">
+    <h2>More from the road</h2>
+    <p class="section-intro">A few favorites from the last six years.</p>
+    <div class="photo-grid">
+      <figure>
+        <img src="images/img_0493.jpg" alt="Pink wildflowers in an alpine meadow" loading="lazy">
+        <figcaption>Val Gardena, Italy</figcaption>
+      </figure>
+      <figure>
+        <img src="images/img_6040.jpg" alt="Wooden bathhouse beside a snowy river" loading="lazy">
+        <figcaption>Takaragawa Onsen, Japan</figcaption>
+      </figure>
+      <figure>
+        <img src="images/img_6203.jpg" alt="Stone hillside city of Matera" loading="lazy">
+        <figcaption>Matera, Italy</figcaption>
+      </figure>
+      <figure>
+        <img src="images/img_3673.jpg" alt="Kayak on a tiny beach under limestone cliffs" loading="lazy">
+        <figcaption>Coron, Philippines</figcaption>
+      </figure>
+      <figure>
+        <img src="images/img_3229.jpg" alt="Skier on a glacier below granite spires" loading="lazy">
+        <figcaption>Chamonix, France</figcaption>
+      </figure>
+      <figure>
+        <img src="images/img_2251.jpg" alt="Jude in a suit in front of a domed tomb" loading="lazy">
+        <figcaption>Delhi, India</figcaption>
+      </figure>
+      <figure>
+        <img src="images/img_6297.jpg" alt="View from a kayak toward a castle on a cliff" loading="lazy">
+        <figcaption>Beynac, France</figcaption>
+      </figure>
+      <figure>
+        <img src="images/img_7820.jpg" alt="Selfie on a narrow snowy ridge" loading="lazy">
+        <figcaption>Wasatch Range, Utah</figcaption>
+      </figure>
+      <figure>
+        <img src="images/img_6997.jpg" alt="Colorful wooden boats in a harbor" loading="lazy">
+        <figcaption>Collioure, France</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <!-- Trip log: an unordered list nested inside an ordered list -->
+  <div class="section" id="trip-log">
+    <h2>Trip log</h2>
+    <p class="section-intro">Where I'd send a friend first.</p>
+    <ol class="trip-log">
+      <li>Philippines
+        <ul>
+          <li>Southern Palawan</li>
+          <li>Coron</li>
+        </ul>
+      </li>
+      <li>Kyrgyzstan
+        <ul>
+          <li>Tian Shan mountains</li>
+          <li>Bishkek</li>
+        </ul>
+      </li>
+      <li>The Alps
+        <ul>
+          <li>Seceda and Val Gardena, Italy</li>
+          <li>Chamonix, France</li>
+          <li>&Ouml;tztal, Austria</li>
+        </ul>
+      </li>
+      <li>Japan
+        <ul>
+          <li>Takaragawa Onsen</li>
+          <li>Osaka</li>
+        </ul>
+      </li>
+      <li>The Mediterranean
+        <ul>
+          <li>Matera and Polignano a Mare, Italy</li>
+          <li>Collioure and Nice, France</li>
+          <li>Mallorca, Spain</li>
+        </ul>
+      </li>
+      <li>India
+        <ul>
+          <li>Delhi</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+
+  <!-- Embedded YouTube video -->
+  <div class="section" id="watch">
+    <h2>The Dolomites, in motion</h2>
+    <p class="section-intro">Photos don't quite do these mountains justice. This short film gets closer.</p>
+    <div class="video-frame">
+      <iframe
+        src="https://www.youtube.com/embed/wfBfyvDUK04"
+        title="Dolomites - Italy | Cinematic Travel Film 4K"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen></iframe>
+    </div>
+    <p class="credit">Video by JanStr Cinematics on YouTube.</p>
+  </div>
+
+  <!-- Live, interactive Tableau visualization -->
+  <div class="section" id="data">
+    <h2>Everyone else is going to Japan too</h2>
+    <p class="section-intro">An interactive Tableau dashboard of visitors to Japan. Hover over the lines to see the numbers.</p>
+    <div class="tableau-frame">
+      <iframe
+        src="https://public.tableau.com/views/InboundTourismDemandinJapanTrendsandForecastThrough2027/TourismForecast?:showVizHome=no&:embed=true"
+        title="Inbound Tourism Demand in Japan (Tableau)"
+        loading="lazy"></iframe>
+    </div>
+    <p class="credit">Visualization by Yuhi Nishiyama on
+      <a href="https://public.tableau.com/app/profile/yuhi.nishiyama/viz/InboundTourismDemandinJapanTrendsandForecastThrough2027/TourismForecast" target="_blank" rel="noopener">Tableau Public</a>.</p>
+  </div>
+
+  <!-- Link to the web app -->
+  <div class="section" id="play">
+    <h2>Think you know the world?</h2>
+    <p class="section-intro">I built a small game from my photos: drop a pin on the map where you think each one was taken.</p>
+    <a class="button" href="app.html">Play Pin Drop &rarr;</a>
+  </div>
+
+  <footer class="footer">
+    <!-- On-page anchor: jumps to id="top" on the body -->
+    <p><a href="#top">Back to top &uarr;</a> &nbsp;&middot;&nbsp; <a href="index.html">Main site</a> &nbsp;&middot;&nbsp; <a href="index.html#record">R&eacute;sum&eacute;</a> &nbsp;&middot;&nbsp; <a href="app.html">Pin Drop game</a> &nbsp;&middot;&nbsp; &copy; 2026 Jude Zaugg</p>
+  </footer>
+
+</body>
+</html>

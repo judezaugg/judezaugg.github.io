@@ -1,0 +1,294 @@
+/* ==========================================================
+   travel.css — hand-written stylesheet for the from-scratch
+   travel page (travel.html). No Bootstrap is used here.
+   ========================================================== */
+
+:root {
+  --paper: #f4efe6;      /* custom background color */
+  --ink: #1d2a2f;
+  --ink-soft: #4d5b5f;
+  --pine: #2f4a3f;
+  --clay: #b5532f;
+  --white: #fffdf8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;      /* makes the on-page anchors glide */
+  scroll-padding-top: 70px;     /* so headings are not hidden under the nav */
+}
+
+body {
+  margin: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: "Work Sans", Helvetica, Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+h1, h2, h3 {
+  font-family: "Fraunces", Georgia, "Times New Roman", serif;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--pine);
+}
+
+h2 {
+  font-size: 2rem;
+  margin: 0 0 8px;
+}
+
+h3 {
+  font-size: 1.35rem;
+  margin: 16px 0 6px;
+}
+
+p {
+  margin: 0 0 12px;
+}
+
+a {
+  color: var(--clay);
+}
+
+a:hover {
+  color: var(--pine);
+}
+
+img {
+  display: block;
+  width: 100%;
+  border-radius: 4px;
+}
+
+/* ---------- Top navigation ---------- */
+.top-nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 24px;
+  padding: 12px 28px;
+  background-color: var(--pine);
+}
+
+.top-nav a {
+  color: var(--white);
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.top-nav a:hover {
+  color: #f0c9a8;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  min-height: 70vh;
+  display: flex;
+  align-items: flex-end;
+  padding: 48px 28px;
+  /* dark gradient over the photo keeps the white text readable */
+  background-image:
+    linear-gradient(to top, rgba(20, 30, 28, 0.8), rgba(20, 30, 28, 0) 60%),
+    url("../images/img_0315.jpg");
+  background-size: cover;
+  background-position: center;
+}
+
+.hero-text {
+  max-width: 960px;
+  width: 100%;
+  margin: 0 auto;
+  color: var(--white);
+}
+
+.hero-text h1 {
+  color: var(--white);
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  margin: 0 0 8px;
+}
+
+.hero-text p {
+  max-width: 520px;
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.jump-link {
+  display: inline-block;
+  margin-top: 14px;
+  color: var(--white);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.jump-link:hover {
+  color: #f0c9a8;
+}
+
+/* ---------- Sections ---------- */
+.section {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 64px 28px 0;
+}
+
+.section-intro {
+  max-width: 620px;
+  color: var(--ink-soft);
+  margin-bottom: 28px;
+}
+
+/* ---------- Favorites: two side-by-side stories ---------- */
+.favorites {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+
+.favorites img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.favorites p {
+  color: var(--ink-soft);
+}
+
+/* ---------- Photo grid ---------- */
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.photo-grid figure {
+  margin: 0;
+}
+
+.photo-grid img {
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.photo-grid figcaption {
+  padding-top: 6px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
+/* ---------- Trip log (nested lists) ---------- */
+.trip-log {
+  columns: 2 280px;
+  column-gap: 40px;
+  margin: 0;
+  padding-left: 1.3em;
+  font-weight: 600;
+  color: var(--pine);
+}
+
+.trip-log > li {
+  break-inside: avoid;
+  margin-bottom: 14px;
+}
+
+.trip-log ul {
+  padding-left: 1.1em;
+  font-weight: 400;
+  color: var(--ink);
+  list-style-type: square;
+}
+
+/* ---------- Video and Tableau embeds ---------- */
+.video-frame {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  background-color: var(--ink);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.video-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.tableau-frame {
+  /* The dashboard is a fixed 1000px wide, a little wider than the text column,
+     so this box is centered and allowed to stick out evenly on both sides. */
+  width: 1002px;
+  max-width: calc(100vw - 56px);
+  margin-left: 50%;
+  transform: translateX(-50%);
+  background-color: #ffffff;
+  border: 1px solid #d8cfbd;
+  border-radius: 4px;
+  overflow-x: auto;       /* narrow screens scroll sideways */
+}
+
+.tableau-frame iframe {
+  display: block;
+  width: 1000px;
+  height: 850px;
+  border: 0;
+}
+
+.credit {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+/* ---------- Button and footer ---------- */
+.button {
+  display: inline-block;
+  padding: 12px 26px;
+  background-color: var(--clay);
+  color: var(--white);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+.button:hover {
+  background-color: var(--pine);
+  color: var(--white);
+}
+
+.footer {
+  margin-top: 72px;
+  padding: 28px;
+  background-color: var(--pine);
+  color: var(--white);
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+.footer p {
+  margin: 0;
+}
+
+.footer a {
+  color: #f0c9a8;
+}
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 700px) {
+  .favorites {
+    grid-template-columns: 1fr;
+  }
+
+  .photo-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+}

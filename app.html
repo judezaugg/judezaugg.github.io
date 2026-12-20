@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pin Drop | A map game from Jude's travel photos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Leaflet draws the map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Country outlines (kept in its own file because it is just a big block of map data) -->
+  <script src="world.js"></script>
+
+  <style>
+    :root {
+      --paper: #f4efe6;
+      --paper-dark: #e9e1d2;
+      --ink: #1d2a2f;
+      --ink-soft: #4d5b5f;
+      --pine: #2f4a3f;
+      --clay: #b5532f;
+      --white: #fffdf8;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Work Sans", Helvetica, Arial, sans-serif;
+    }
+    h1, h2 { font-family: "Fraunces", Georgia, serif; color: var(--pine); margin: 0; }
+
+    /* Header */
+    .bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px 24px; padding: 10px 20px; background: var(--pine); color: var(--white);
+    }
+    .bar h1 { color: var(--white); font-size: 1.4rem; }
+    .bar a { color: var(--white); text-decoration: none; font-size: 0.92rem; font-weight: 500; margin-left: 18px; }
+    .bar a:first-child { margin-left: 0; }
+    .bar a:hover { color: #f0c9a8; }
+    .scoreboard { display: flex; gap: 22px; font-size: 0.95rem; }
+    .scoreboard b { font-family: "Fraunces", Georgia, serif; font-size: 1.15rem; }
+
+    /* Game layout: photo on the left, map on the right */
+    .game { flex: 1; display: grid; grid-template-columns: minmax(300px, 38%) 1fr; min-height: 0; }
+    .photo-pane { display: flex; flex-direction: column; padding: 18px; gap: 14px; min-height: 0; background: var(--paper-dark); }
+    .photo-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+    .photo-wrap img {
+      max-width: 100%; max-height: 100%; object-fit: contain;
+      border: 8px solid var(--white); border-radius: 3px;
+      box-shadow: 0 8px 24px rgba(29, 42, 47, 0.25);
+    }
+    .panel { background: var(--white); border-radius: 4px; padding: 14px 16px; min-height: 118px; }
+    .panel p { margin: 0 0 10px; line-height: 1.45; }
+    .panel .place { font-family: "Fraunces", Georgia, serif; font-size: 1.25rem; color: var(--pine); margin-bottom: 4px; }
+    .panel .result { color: var(--ink-soft); }
+    .panel .result b { color: var(--clay); }
+    .buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+    button {
+      font: inherit; font-weight: 600; cursor: pointer;
+      padding: 10px 18px; border-radius: 4px; border: 2px solid var(--clay);
+      background: var(--clay); color: var(--white);
+    }
+    button:hover:not(:disabled) { background: var(--pine); border-color: var(--pine); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.ghost { background: transparent; color: var(--pine); border-color: var(--pine); }
+    button.ghost:hover:not(:disabled) { color: var(--white); }
+    button:focus-visible, a:focus-visible { outline: 3px solid #f0c9a8; outline-offset: 2px; }
+
+    #map { min-height: 320px; cursor: crosshair; background: #cfdcdc; }
+    .pin { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--white); box-shadow: 0 1px 5px rgba(0,0,0,0.5); }
+    .pin.guess { background: var(--clay); }
+    .pin.truth { background: #f2c14e; }
+
+    /* Start and end screens */
+    .overlay {
+      position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center;
+      padding: 20px; background: rgba(29, 42, 47, 0.72);
+    }
+    .overlay[hidden] { display: none; }
+    .card { max-width: 520px; width: 100%; background: var(--paper); border-radius: 6px; padding: 32px; text-align: center; }
+    .card h2 { font-size: 2.1rem; margin-bottom: 10px; }
+    .card p { color: var(--ink-soft); line-height: 1.55; margin: 0 0 16px; }
+    .card .big { font-family: "Fraunces", Georgia, serif; font-size: 3.4rem; color: var(--clay); line-height: 1; margin: 6px 0; }
+    .card .rank { font-weight: 600; color: var(--pine); font-size: 1.15rem; }
+    .recap { list-style: none; padding: 0; margin: 0 0 18px; text-align: left; font-size: 0.95rem; }
+    .recap li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid #d8cfbd; }
+    .recap span:last-child { color: var(--clay); font-weight: 600; white-space: nowrap; }
+
+    @media (max-width: 800px) {
+      html, body { height: auto; }
+      .game { grid-template-columns: 1fr; }
+      .photo-wrap img { max-height: 46vh; }
+      #map { height: 60vh; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="bar">
+    <h1>Pin Drop</h1>
+    <div class="scoreboard">
+      <span>Round <b id="roundNum">1</b> of <b id="roundTotal">5</b></span>
+      <span>Score <b id="score">0</b></span>
+      <span>Best <b id="best">0</b></span>
+    </div>
+    <nav>
+      <a href="travel.html">&larr; Travel journal</a>
+      <a href="index.html">Main site</a>
+    </nav>
+  </header>
+
+  <main class="game">
+    <section class="photo-pane">
+      <div class="photo-wrap"><img id="photo" src="" alt="Mystery travel photo"></div>
+      <div class="panel" id="panel" aria-live="polite"></div>
+      <div class="buttons">
+        <button id="guessBtn" disabled>Lock in guess</button>
+        <button id="hintBtn" class="ghost">Hint (&minus;1,000)</button>
+        <button id="nextBtn" hidden>Next photo &rarr;</button>
+      </div>
+    </section>
+    <div id="map" aria-label="World map. Click to place your guess."></div>
+  </main>
+
+  <!-- Start screen -->
+  <div class="overlay" id="startScreen">
+    <div class="card">
+      <h2>Where was this taken?</h2>
+      <p>You'll see five of my travel photos. For each one, click the map to drop a pin where you think I took it, then lock in your guess. The closer you are, the more points you earn, up to 5,000 a round. The map has no labels, so it's all on you.</p>
+      <button id="startBtn">Start exploring</button>
+    </div>
+  </div>
+
+  <!-- End screen -->
+  <div class="overlay" id="endScreen" hidden>
+    <div class="card">
+      <h2>Trip complete</h2>
+      <div class="big" id="finalScore">0</div>
+      <p>out of 25,000</p>
+      <p class="rank" id="rank"></p>
+      <ul class="recap" id="recap"></ul>
+      <button id="againBtn">Play again</button>
+    </div>
+  </div>
+
+  <script>
+    // ---------- The photos and where they were taken ----------
+    // "spot" groups photos from the same place so one game never repeats a location.
+    const PHOTOS = [
+      { file: "img_0315.jpg", spot: "seceda",   place: "Seceda, Dolomites, Italy",            lat: 46.60, lng: 11.73,   hint: "Europe, somewhere high" },
+      { file: "img_0493.jpg", spot: "seceda",   place: "Val Gardena, Dolomites, Italy",       lat: 46.59, lng: 11.74,   hint: "Europe, somewhere high" },
+      { file: "img_4728.jpg", spot: "otztal",   place: "Ötztal Alps, Austria",                lat: 46.88, lng: 11.08,   hint: "The Alps" },
+      { file: "img_3229.jpg", spot: "chamonix", place: "Chamonix, France",                    lat: 45.86, lng: 6.91,    hint: "Near Western Europe's tallest peak" },
+      { file: "img_6203.jpg", spot: "matera",   place: "Matera, Italy",                       lat: 40.67, lng: 16.61,   hint: "Southern Europe" },
+      { file: "img_5826.jpg", spot: "polignano",place: "Polignano a Mare, Italy",             lat: 41.00, lng: 17.22,   hint: "On the Adriatic Sea" },
+      { file: "img_6997.jpg", spot: "collioure",place: "Collioure, France",                   lat: 42.53, lng: 3.08,    hint: "A Mediterranean harbor town" },
+      { file: "img_9955.jpg", spot: "nice",     place: "Nice, France",                        lat: 43.70, lng: 7.27,    hint: "The French Riviera" },
+      { file: "img_3083.jpg", spot: "mallorca", place: "Mallorca, Spain",                     lat: 39.39, lng: 3.25,    hint: "A Mediterranean island" },
+      { file: "img_0870.jpg", spot: "albarracin",place: "Albarracín, Spain",                  lat: 40.41, lng: -1.44,   hint: "The Iberian Peninsula" },
+      { file: "img_6297.jpg", spot: "beynac",   place: "Beynac, Dordogne, France",            lat: 44.84, lng: 1.15,    hint: "Western Europe, castle country" },
+      { file: "img_7072.jpg", spot: "stockholm",place: "Skansen, Stockholm, Sweden",          lat: 59.33, lng: 18.11,   hint: "Scandinavia" },
+      { file: "img_6040.jpg", spot: "takaragawa",place: "Takaragawa Onsen, Gunma, Japan",     lat: 36.85, lng: 139.05,  hint: "East Asia" },
+      { file: "img_6764.jpg", spot: "osaka",    place: "Osaka, Japan",                        lat: 34.66, lng: 135.50,  hint: "An island nation in East Asia" },
+      { file: "img_2251.jpg", spot: "delhi",    place: "Isa Khan's Tomb, Delhi, India",       lat: 28.59, lng: 77.25,   hint: "South Asia" },
+      { file: "img_9091.jpg", spot: "issykkul", place: "Tian Shan mountains, Kyrgyzstan",               lat: 42.83, lng: 77.46,   hint: "Central Asia" },
+      { file: "img_1995.jpg", spot: "issykkul", place: "Tian Shan mountains, Kyrgyzstan",               lat: 42.83, lng: 77.46,   hint: "Central Asia" },
+      { file: "img_8747.jpg", spot: "bishkek",  place: "Bishkek, Kyrgyzstan",                 lat: 42.82, lng: 74.61,   hint: "A Central Asian capital" },
+      { file: "img_3673.jpg", spot: "coron",    place: "Coron, Palawan, Philippines",         lat: 11.95, lng: 120.21,  hint: "Southeast Asia, island country" },
+      { file: "img_3624.jpg", spot: "coron",    place: "Coron, Palawan, Philippines",         lat: 11.95, lng: 120.21,  hint: "Southeast Asia, island country" },
+      { file: "img_3947.jpg", spot: "palawan",  place: "Tau't Bato country, southern Palawan, Philippines",       lat: 8.83,  lng: 117.57,  hint: "Southeast Asia, near the equator" },
+      { file: "img_7820.jpg", spot: "utah",     place: "Wasatch Range, Utah, USA",            lat: 40.38, lng: -111.65, hint: "The American West" },
+      { file: "img_3817.jpg", spot: "utah",     place: "Wasatch Range, Utah, USA",            lat: 40.38, lng: -111.65, hint: "The American West" },
+      { file: "img_7625.jpg", spot: "miami",    place: "Vizcaya, Miami, Florida, USA",        lat: 25.74, lng: -80.21,  hint: "The southeastern United States" }
+    ];
+
+    const ROUNDS = 5;
+    const MAX_POINTS = 5000;
+    const HINT_COST = 1000;
+
+    // ---------- Page elements ----------
+    const $ = (id) => document.getElementById(id);
+    const photoEl = $("photo"), panel = $("panel");
+    const guessBtn = $("guessBtn"), hintBtn = $("hintBtn"), nextBtn = $("nextBtn");
+
+    // ---------- Map setup ----------
+    // The country outlines come from world.js (Natural Earth data), so the map
+    // needs no outside map service and shows no place names.
+    const map = L.map("map", {
+      minZoom: 2, maxZoom: 8, zoomSnap: 0.5,
+      maxBounds: [[-85, -200], [85, 200]], maxBoundsViscosity: 1,
+      renderer: L.canvas(), attributionControl: false
+    }).setView([25, 15], 2);
+    L.geoJSON(WORLD, {
+      interactive: false,
+      style: { color: "#f4efe6", weight: 0.8, fillColor: "#2f4a3f", fillOpacity: 0.88 }
+    }).addTo(map);
+    L.control.attribution({ prefix: false }).addAttribution("Map data: Natural Earth").addTo(map);
+
+    const pinIcon = (kind) => L.divIcon({ className: "", html: `<div class="pin ${kind}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] });
+
+    // ---------- Game state ----------
+    let deck = [], round = 0, score = 0, results = [];
+    let guessMarker = null, truthMarker = null, line = null;
+    let hintUsed = false, locked = true;
+
+    const getBest = () => Number(localStorage.getItem("pinDropBest") || 0);
+    $("best").textContent = getBest().toLocaleString();
+    $("roundTotal").textContent = ROUNDS;
+
+    // Shuffle the photos, then take the first five that are all from different spots.
+    function buildDeck() {
+      const shuffled = [...PHOTOS];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      const picked = [], seen = new Set();
+      for (const p of shuffled) {
+        if (!seen.has(p.spot)) { picked.push(p); seen.add(p.spot); }
+        if (picked.length === ROUNDS) break;
+      }
+      return picked;
+    }
+
+    // Great-circle distance in kilometers (haversine formula).
+    function distanceKm(lat1, lng1, lat2, lng2) {
+      const rad = (d) => d * Math.PI / 180;
+      const dLat = rad(lat2 - lat1), dLng = rad(lng2 - lng1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return 6371 * 2 * Math.asin(Math.sqrt(a));
+    }
+
+    // Full points within 50 km, then points fall off smoothly with distance.
+    function pointsFor(km) {
+      if (km <= 50) return MAX_POINTS;
+      return Math.round(MAX_POINTS * Math.exp(-(km - 50) / 1800));
+    }
+
+    function clearMap() {
+      [guessMarker, truthMarker, line].forEach((layer) => layer && map.removeLayer(layer));
+      guessMarker = truthMarker = line = null;
+    }
+
+    function startGame() {
+      deck = buildDeck();
+      round = 0; score = 0; results = [];
+      $("score").textContent = "0";
+      $("startScreen").hidden = true;
+      $("endScreen").hidden = true;
+      map.invalidateSize();
+      showRound();
+    }
+
+    function showRound() {
+      const p = deck[round];
+      clearMap();
+      hintUsed = false; locked = false;
+      $("roundNum").textContent = round + 1;
+      photoEl.src = "images/" + p.file;
+      panel.innerHTML = "<p>Where in the world was this taken? Click the map to drop your pin. You can move it until you lock it in.</p>";
+      guessBtn.hidden = false; guessBtn.disabled = true;
+      hintBtn.hidden = false; hintBtn.disabled = false;
+      nextBtn.hidden = true;
+      map.setView([25, 15], 2);
+    }
+
+    map.on("click", (e) => {
+      if (locked) return;
+      const spot = e.latlng;
+      if (Math.abs(spot.lng) > 180 || Math.abs(spot.lat) > 85) return;   // clicked off the edge of the world
+      if (guessMarker) guessMarker.setLatLng(spot);
+      else guessMarker = L.marker(spot, { icon: pinIcon("guess"), keyboard: false }).addTo(map);
+      guessBtn.disabled = false;
+    });
+
+    hintBtn.addEventListener("click", () => {
+      hintUsed = true;
+      hintBtn.disabled = true;
+      panel.innerHTML += `<p class="result"><b>Hint:</b> ${deck[round].hint}.</p>`;
+    });
+
+    guessBtn.addEventListener("click", () => {
+      if (!guessMarker || locked) return;
+      locked = true;
+      const p = deck[round];
+      const g = guessMarker.getLatLng();
+      const km = distanceKm(g.lat, g.lng, p.lat, p.lng);
+      const points = Math.max(0, pointsFor(km) - (hintUsed ? HINT_COST : 0));
+      score += points;
+      results.push({ place: p.place, km, points });
+      $("score").textContent = score.toLocaleString();
+
+      truthMarker = L.marker([p.lat, p.lng], { icon: pinIcon("truth"), keyboard: false }).addTo(map);
+      line = L.polyline([g, [p.lat, p.lng]], { color: "#b5532f", weight: 3, dashArray: "6 8" }).addTo(map);
+      map.fitBounds(line.getBounds(), { padding: [60, 60], maxZoom: 7 });
+
+      const miles = Math.round(km * 0.621371).toLocaleString();
+      panel.innerHTML =
+        `<p class="place">${p.place}</p>` +
+        `<p class="result">You were <b>${Math.round(km).toLocaleString()} km</b> (${miles} mi) away. ` +
+        `<b>+${points.toLocaleString()}</b> points${hintUsed ? " after the hint penalty" : ""}. ${reaction(km)}</p>`;
+
+      guessBtn.hidden = true; hintBtn.hidden = true;
+      nextBtn.hidden = false;
+      nextBtn.textContent = round === ROUNDS - 1 ? "See final score →" : "Next photo →";
+      nextBtn.focus();
+    });
+
+    function reaction(km) {
+      if (km <= 50) return "Dead on. Were you there with me?";
+      if (km <= 300) return "So close you could drive it.";
+      if (km <= 1000) return "Right neighborhood.";
+      if (km <= 3000) return "Right continent, at least.";
+      return "That's a long flight off.";
+    }
+
+    nextBtn.addEventListener("click", () => {
+      round++;
+      if (round < ROUNDS) showRound();
+      else endGame();
+    });
+
+    function endGame() {
+      const best = Math.max(score, getBest());
+      localStorage.setItem("pinDropBest", best);
+      $("best").textContent = best.toLocaleString();
+      $("finalScore").textContent = score.toLocaleString();
+      $("rank").textContent = rankFor(score);
+      $("recap").innerHTML = results.map((r) =>
+        `<li><span>${r.place}</span><span>${Math.round(r.km).toLocaleString()} km &middot; ${r.points.toLocaleString()}</span></li>`
+      ).join("");
+      $("endScreen").hidden = false;
+      $("againBtn").focus();
+    }
+
+    function rankFor(total) {
+      if (total >= 23000) return "Rank: Human Atlas";
+      if (total >= 19000) return "Rank: Seasoned Navigator";
+      if (total >= 14000) return "Rank: Frequent Flyer";
+      if (total >= 8000)  return "Rank: Weekend Wanderer";
+      return "Rank: Armchair Tourist";
+    }
+
+    $("startBtn").addEventListener("click", startGame);
+    $("againBtn").addEventListener("click", startGame);
+  </script>
+</body>
+</html>

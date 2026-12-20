@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Study of Jude Zaugg</title>
+  <meta name="description" content="Jude Zaugg's portfolio: AI agents and tools, finance internships, the clothing brand Sommet., and travel. Step into the study and click around.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="img/study.jpg?v=6">
+  <link href="css/study.css" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Title card: a journal on striped cloth -->
+  <section id="intro" aria-label="Welcome">
+    <div class="intro-desk">
+      <div class="covertext intro-text">
+        <h1><small>The study of</small>Jude Zaugg</h1>
+        <p class="c-sub">Agentic AI &middot; Finance &middot; Apparel &middot; Travel</p>
+      </div>
+    </div>
+    <div class="intro-go"><button id="enter" class="strip" type="button">Enter the study &rarr;</button></div>
+    <p class="intro-note">Everything outlined in gold opens a notebook.</p>
+  </section>
+
+  <!-- Brass plate -->
+  <header id="plate" hidden>
+    <span class="plate-name">Jude Zaugg</span>
+    <nav hidden>
+      <button hidden id="indexBtn" type="button" aria-haspopup="true" aria-expanded="false">Index</button>
+    </nav>
+  </header>
+
+  <!-- Room index (also the keyboard and small-screen way around) -->
+  <nav id="index" aria-label="Rooms" hidden></nav>
+
+  <!-- The room -->
+  <main id="stage" aria-label="The study">
+    <div id="scene">
+      <picture>
+        <source media="(max-width: 900px)" srcset="img/study-sm.jpg?v=6">
+        <img id="room" src="img/study.jpg?v=6" alt="A dark wood-panelled Victorian study: a stone fireplace with a fire burning, framed butterflies and a Persian helmet above it, bookshelves, a desk with a green stained-glass lamp, scales and a typewriter, a globe, skis and an ice axe on the wall, an oxblood leather armchair and ottoman, a tailor's form in a shaggy black cloak and a sheepskin hat, a gramophone, a brass telescope, and a leopard skin on a Persian rug." draggable="false">
+      </picture>
+      <video id="fireVid" src="img/fire.mp4" poster="img/fire-poster.jpg" muted loop playsinline autoplay preload="auto" aria-hidden="true" tabindex="-1"></video>
+      <div class="shade" id="dark"></div>
+      <div class="glow fire" id="gFire"></div>
+      <div class="glow lamp green" id="gGreen"></div>
+      <div class="glow lamp amber" id="gAmber"></div>
+      <div class="glow lamp chand" id="gChand"></div>
+      <div id="candles" aria-hidden="true">
+        <i class="flame" style="--x:40.81%;--y:37.22%;--d:0s;--t:2.3s"></i>
+        <i class="flame" style="--x:59.19%;--y:37.22%;--d:-0.9s;--t:2.9s"></i>
+        <i class="flame bulb" style="--x:45.91%;--y:10.67%;--d:-0.4s;--t:3.4s"></i>
+        <i class="flame bulb" style="--x:47.84%;--y:8.61%;--d:-1.7s;--t:2.7s"></i>
+        <i class="flame bulb" style="--x:52.28%;--y:8.61%;--d:-0.8s;--t:3.1s"></i>
+        <i class="flame bulb" style="--x:54.12%;--y:10.67%;--d:-2.2s;--t:3.7s"></i>
+      </div>
+      <svg id="lines" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div id="spots"></div>
+    </div>
+    <p id="hint">Drag to look around &middot; anything outlined in gold opens</p>
+  </main>
+
+  <!-- A room's contents: a notebook on striped cloth -->
+  <section id="panel" role="dialog" aria-modal="true" aria-labelledby="nbTitle" hidden>
+    <div class="nb-back" id="nbBack"></div>
+    <div class="desk" id="desk">
+      <img class="shot" id="shotClosed" alt="" draggable="false">
+      <img class="shot" id="shotOpen" alt="" draggable="false">
+      <button class="covertext" id="cover" type="button">
+        <span class="c-kick" id="nbKick"></span>
+        <span class="c-title" id="nbTitle"></span>
+        <span class="c-sub" id="nbSub"></span>
+        <span class="c-open">Open</span>
+      </button>
+      <div class="leaf" id="leaf"><i></i><b></b></div>
+      <article class="pg" id="pgL"></article>
+      <article class="pg" id="pgR"></article>
+      <div class="wide" id="wide"></div>
+      <div class="wire" id="wire"></div>
+    </div>
+    <nav class="nb-nav" aria-label="Notebook">
+      <button class="strip" id="closeBtn" type="button">&larr; Back to the study</button>
+      <span class="nb-turn">
+        <button class="strip" id="prevBtn" type="button"></button>
+        <span class="strip count" id="nbCount" aria-live="polite"></span>
+        <button class="strip" id="nextBtn" type="button"></button>
+      </span>
+    </nav>
+  </section>
+
+  <!-- Expeditions: the globe, with a pin for every photograph -->
+  <section id="globe" role="dialog" aria-modal="true" aria-label="Expeditions: favorite places I've been" hidden>
+    <div id="globeView"></div>
+    <header class="globe-head"><p>Expeditions</p><h2>Favorite places I've been</h2><span>Not everywhere, just the trips I liked best &middot; drag the globe, choose a pin or a photograph</span></header>
+    <button class="strip" id="globeBack" type="button">&larr; Back to the study</button>
+    <p id="globeTip" class="strip" hidden></p>
+    <aside id="globeCard" hidden>
+      <button id="globeX" type="button" aria-label="Close the photograph">&times;</button>
+      <figure><img id="globeImg" alt=""><figcaption><b id="globePlace"></b><i id="globeWhen"></i></figcaption></figure>
+      <nav><button class="strip" id="globePrev" type="button">&larr; Previous</button><span id="globeN"></span><button class="strip" id="globeNext" type="button">Next &rarr;</button></nav>
+    </aside>
+    <div id="globeStrip" aria-label="Photographs"></div>
+  </section>
+
+  <!-- worn ink for the lettering on covers -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="worn" x="-5%" y="-10%" width="110%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" result="fine"/>
+      <feDisplacementMap in="SourceGraphic" in2="fine" scale="1.8" result="rough"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.09 0.16" numOctaves="2" seed="11" result="patch"/>
+      <feColorMatrix in="patch" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -14 10.2" result="mask"/>
+      <feComposite in="rough" in2="mask" operator="in" result="cut"/>
+      <feGaussianBlur in="cut" stdDeviation="0.45"/>
+    </filter>
+    <filter id="stamp" x="-5%" y="-15%" width="110%" height="130%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" result="fine"/>
+      <feDisplacementMap in="SourceGraphic" in2="fine" scale="1.6" result="rough"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.09 0.16" numOctaves="2" seed="11" result="patch"/>
+      <feColorMatrix in="patch" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -14 10.2" result="mask"/>
+      <feComposite in="rough" in2="mask" operator="in" result="cut"/>
+      <feGaussianBlur in="cut" stdDeviation="0.3" result="soft"/>
+      <feOffset in="soft" dx="1" dy="1.4" result="off"/>
+      <feComposite in="soft" in2="off" operator="out" result="edge"/>
+      <feColorMatrix in="edge" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.65 0" result="shade"/>
+      <feGaussianBlur in="shade" stdDeviation="0.5" result="shadeSoft"/>
+      <feComposite in="off" in2="soft" operator="out" result="lip"/>
+      <feColorMatrix in="lip" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.3 0" result="light"/>
+      <feMerge><feMergeNode in="light"/><feMergeNode in="soft"/><feMergeNode in="shadeSoft"/></feMerge>
+    </filter>
+    <filter id="stampfine" x="-5%" y="-20%" width="110%" height="140%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" result="fine"/>
+      <feDisplacementMap in="SourceGraphic" in2="fine" scale="0.9" result="soft"/>
+      <feOffset in="soft" dx="0.5" dy="0.8" result="off"/>
+      <feComposite in="soft" in2="off" operator="out" result="edge"/>
+      <feColorMatrix in="edge" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.5 0" result="shade"/>
+      <feComposite in="off" in2="soft" operator="out" result="lip"/>
+      <feColorMatrix in="lip" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.28 0" result="light"/>
+      <feMerge><feMergeNode in="light"/><feMergeNode in="soft"/><feMergeNode in="shade"/></feMerge>
+    </filter>
+    <filter id="inked" x="-5%" y="-10%" width="110%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="5" result="fine"/>
+      <feDisplacementMap in="SourceGraphic" in2="fine" scale="1.3"/>
+    </filter>
+  </svg>
+
+  <noscript>
+    <p style="padding:2rem;font-family:Georgia,serif;background:#f3e7cf">This site is an interactive room and needs JavaScript. You can also find me on <a href="https://www.linkedin.com/in/judezaugg004/">LinkedIn</a> and <a href="https://github.com/judezaugg">GitHub</a>.</p>
+  </noscript>
+
+  <script src="js/rooms.js"></script>
+  <script src="js/books.js"></script>
+  <script src="js/study.js"></script>
+</body>
+</html>
