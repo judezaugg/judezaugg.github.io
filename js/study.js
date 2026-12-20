@@ -416,7 +416,7 @@ ${t("Hobbies", 6)}`);
 
   $("enter").onclick = () => {
     $("intro").classList.add("gone");
-    setTimeout(() => $("hint").classList.add("gone"), 7000);
+    setTimeout(() => $("hint").classList.add("gone"), 4000);
   };
   center(); run(); route();
   addEventListener("load", () => { if (!current) center(); });
